@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Révisions Lycée - Assistant IA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            overflow-x: auto;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-size: 1em;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .subject-content {
+            display: none;
+        }
+
+        .subject-content.active {
+            display: block;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+
+        .chat-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .chat-messages {
+            height: 400px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+
+        .message.user {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+        }
+
+        .message.ai {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .fiche {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .fiche h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .quiz-question {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .quiz-options {
+            margin-top: 15px;
+        }
+
+        .quiz-option {
+            display: block;
+            padding: 12px;
+            margin: 8px 0;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quiz-option:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .quiz-option.correct {
+            border-color: #28a745;
+            background: rgba(40, 167, 69, 0.1);
+        }
+
+        .quiz-option.incorrect {
+            border-color: #dc3545;
+            background: rgba(220, 53, 69, 0.1);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 10px;
+            color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1;
+                min-width: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎓 Révisions Lycée</h1>
+            <p>Ton assistant IA pour réviser toutes tes matières</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" data-subject="maths">📐 Maths</button>
+            <button class="tab" data-subject="francais">📚 Français</button>
+            <button class="tab" data-subject="histoire">🌍 Histoire-Géo</button>
+            <button class="tab" data-subject="anglais">🇬🇧 Anglais</button>
+            <button class="tab" data-subject="svt">🧬 SVT</button>
+            <button class="tab" data-subject="physique">⚡ Physique-Chimie</button>
+            <button class="tab" data-subject="philo">🤔 Philosophie</button>
+        </div>
+
+        <div class="content">
+            <!-- Maths -->
+            <div class="subject-content active" id="maths">
+                <div class="section">
+                    <h2>💬 Chat IA - Mathématiques</h2>
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chat-maths"></div>
+                        <div class="loading" id="loading-maths">⏳ L'IA réfléchit...</div>
+                        <div class="chat-input-container">
+                            <input type="text" class="chat-input" id="input-maths" placeholder="Pose ta question en maths...">
+                            <button class="btn" onclick="sendMessage('maths')">Envoyer</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>📝 Fiches de Révision</h2>
+                    <div class="fiche">
+                        <h3>Les fonctions</h3>
+                        <p><strong>Définition :</strong> Une fonction associe à chaque élément x d'un ensemble de départ un unique élément f(x) d'un ensemble d'arrivée.</p>
+                        <p><strong>Notation :</strong> f: x → f(x) ou y = f(x)</p>
+                        <p><strong>Types principaux :</strong> Fonctions linéaires (f(x) = ax), affines (f(x) = ax + b), polynomiales, exponentielles, logarithmiques</p>
+                    </div>
+                    <div class="fiche">
+                        <h3>Les dérivées</h3>
+                        <p><strong>Définition :</strong> La dérivée mesure le taux de variation instantané d'une fonction.</p>
+                        <p><strong>Formules de base :</strong></p>
+                        <ul>
+                            <li>(x^n)' = n·x^(n-1)</li>
+                            <li>(e^x)' = e^x</li>
+                            <li>(ln x)' = 1/x</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>✅ Quiz</h2>
+                    <div class="quiz-question">
+                        <p><strong>Question :</strong> Quelle est la dérivée de f(x) = x² ?</p>
+                        <div class="quiz-options">
+                            <label class="quiz-option">
+                                <input type="radio" name="q1" value="a"> x
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q1" value="b"> 2x
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q1" value="c"> x²
+                            </label>
+                        </div>
+                        <button class="btn" onclick="checkAnswer('q1', 'b', this)">Vérifier</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Français -->
+            <div class="subject-content" id="francais">
+                <div class="section">
+                    <h2>💬 Chat IA - Français</h2>
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chat-francais"></div>
+                        <div class="loading" id="loading-francais">⏳ L'IA réfléchit...</div>
+                        <div class="chat-input-container">
+                            <input type="text" class="chat-input" id="input-francais" placeholder="Pose ta question en français...">
+                            <button class="btn" onclick="sendMessage('francais')">Envoyer</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>📝 Fiches de Révision</h2>
+                    <div class="fiche">
+                        <h3>Les figures de style</h3>
+                        <p><strong>Métaphore :</strong> Comparaison implicite sans outil de comparaison. Ex: "Cet homme est un lion"</p>
+                        <p><strong>Comparaison :</strong> Rapprochement de deux éléments avec un outil (comme, tel que). Ex: "Fort comme un lion"</p>
+                        <p><strong>Personnification :</strong> Attribution de caractéristiques humaines à un objet ou animal. Ex: "Le vent pleure"</p>
+                    </div>
+                    <div class="fiche">
+                        <h3>Les temps du récit</h3>
+                        <p><strong>Imparfait :</strong> Décrit le cadre, les actions répétées ou en cours</p>
+                        <p><strong>Passé simple :</strong> Actions ponctuelles, principales, qui font avancer le récit</p>
+                        <p><strong>Plus-que-parfait :</strong> Actions antérieures à celles du récit principal</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Histoire-Géo -->
+            <div class="subject-content" id="histoire">
+                <div class="section">
+                    <h2>💬 Chat IA - Histoire-Géographie</h2>
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chat-histoire"></div>
+                        <div class="loading" id="loading-histoire">⏳ L'IA réfléchit...</div>
+                        <div class="chat-input-container">
+                            <input type="text" class="chat-input" id="input-histoire" placeholder="Pose ta question en histoire-géo...">
+                            <button class="btn" onclick="sendMessage('histoire')">Envoyer</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>📝 Fiches de Révision</h2>
+                    <div class="fiche">
+                        <h3>La Seconde Guerre mondiale (1939-1945)</h3>
+                        <p><strong>Dates clés :</strong></p>
+                        <ul>
+                            <li>1er septembre 1939 : Invasion de la Pologne</li>
+                            <li>18 juin 1940 : Appel du Général de Gaulle</li>
+                            <li>7 décembre 1941 : Attaque de Pearl Harbor</li>
+                            <li>6 juin 1944 : Débarquement en Normandie</li>
+                            <li>8 mai 1945 : Capitulation allemande</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Anglais -->
+            <div class="subject-content" id="anglais">
+                <div class="section">
+                    <h2>💬 Chat IA - Anglais</h2>
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chat-anglais"></div>
+                        <div class="loading" id="loading-anglais">⏳ L'IA réfléchit...</div>
+                        <div class="chat-input-container">
+                            <input type="text" class="chat-input" id="input-anglais" placeholder="Ask your question in English...">
+                            <button class="btn" onclick="sendMessage('anglais')">Send</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>📝 Fiches de Révision</h2>
+                    <div class="fiche">
+                        <h3>Present Perfect</h3>
+                        <p><strong>Formation :</strong> have/has + participe passé</p>
+                        <p><strong>Utilisation :</strong> Action passée avec lien au présent</p>
+                        <p><strong>Exemples :</strong> I have lived in Paris for 5 years. She has just arrived.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVT -->
+            <div class="subject-content" id="svt">
+                <div class="section">
+                    <h2>💬 Chat IA - SVT</h2>
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chat-svt"></div>
+                        <div class="loading" id="loading-svt">⏳ L'IA réfléchit...</div>
+                        <div class="chat-input-container">
+                            <input type="text" class="chat-input" id="input-svt" placeholder="Pose ta question en SVT...">
+                            <button class="btn" onclick="sendMessage('svt')">Envoyer</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>📝 Fiches de Révision</h2>
+                    <div class="fiche">
+                        <h3>La mitose</h3>
+                        <p><strong>Définition :</strong> Division cellulaire permettant d'obtenir deux cellules filles identiques à la cellule mère.</p>
+                        <p><strong>Phases :</strong> Prophase, Métaphase, Anaphase, Télophase</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Physique-Chimie -->
+            <div class="subject-content" id="physique">
+                <div class="section">
+                    <h2>💬 Chat IA - Physique-Chimie</h2>
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chat-physique"></div>
+                        <div class="loading" id="loading-physique">⏳ L'IA réfléchit...</div>
+                        <div class="chat-input-container">
+                            <input type="text" class="chat-input" id="input-physique" placeholder="Pose ta question en physique-chimie...">
+                            <button class="btn" onclick="sendMessage('physique')">Envoyer</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>📝 Fiches de Révision</h2>
+                    <div class="fiche">
+                        <h3>Les lois de Newton</h3>
+                        <p><strong>1ère loi (inertie) :</strong> Un objet reste au repos ou en mouvement rectiligne uniforme si aucune force ne s'exerce sur lui.</p>
+                        <p><strong>2ème loi :</strong> F = ma (Force = masse × accélération)</p>
+                        <p><strong>3ème loi :</strong> Action = Réaction</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Philosophie -->
+            <div class="subject-content" id="philo">
+                <div class="section">
+                    <h2>💬 Chat IA - Philosophie</h2>
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chat-philo"></div>
+                        <div class="loading" id="loading-philo">⏳ L'IA réfléchit...</div>
+                        <div class="chat-input-container">
+                            <input type="text" class="chat-input" id="input-philo" placeholder="Pose ta question en philosophie...">
+                            <button class="btn" onclick="sendMessage('philo')">Envoyer</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>📝 Fiches de Révision</h2>
+                    <div class="fiche">
+                        <h3>La conscience</h3>
+                        <p><strong>Descartes :</strong> "Je pense donc je suis" - La conscience est ce qui me permet de savoir que j'existe.</p>
+                        <p><strong>Freud :</strong> L'inconscient influence nos actions sans qu'on s'en rende compte.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Gestion des onglets
+        const tabs = document.querySelectorAll('.tab');
+        const contents = document.querySelectorAll('.subject-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const subject = tab.getAttribute('data-subject');
+                
+                tabs.forEach(t => t.classList.remove('active'));
+                contents.forEach(c => c.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById(subject).classList.add('active');
+            });
+        });
+
+        // Gestion du chat IA
+        async function sendMessage(subject) {
+            const input = document.getElementById(`input-${subject}`);
+            const chatMessages = document.getElementById(`chat-${subject}`);
+            const loading = document.getElementById(`loading-${subject}`);
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            // Afficher le message de l'utilisateur
+            const userMessage = document.createElement('div');
+            userMessage.className = 'message user';
+            userMessage.textContent = message;
+            chatMessages.appendChild(userMessage);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            input.value = '';
+            loading.style.display = 'block';
+
+            try {
+                // Appel à l'API Hugging Face (gratuit)
+                const response = await fetch('https://api-inference.huggingface.co/models/microsoft/DialoGPT-medium', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        inputs: `Contexte: Tu es un assistant éducatif spécialisé en ${subject}. Question: ${message}`
+                    })
+                });
+
+                const data = await response.json();
+                let aiResponse = data[0]?.generated_text || "Désolé, je n'ai pas pu générer de réponse. Peux-tu reformuler ta question ?";
+
+                // Nettoyer la réponse
+                aiResponse = aiResponse.replace(`Contexte: Tu es un assistant éducatif spécialisé en ${subject}. Question: ${message}`, '').trim();
+
+                const aiMessage = document.createElement('div');
+                aiMessage.className = 'message ai';
+                aiMessage.textContent = aiResponse || "Je suis là pour t'aider ! Pose-moi une question plus spécifique.";
+                chatMessages.appendChild(aiMessage);
+
+            } catch (error) {
+                const errorMessage = document.createElement('div');
+                errorMessage.className = 'message ai';
+                errorMessage.textContent = "Erreur de connexion à l'IA. Vérifie ta connexion internet et réessaie.";
+                chatMessages.appendChild(errorMessage);
+            }
+
+            loading.style.display = 'none';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Permettre d'envoyer avec la touche Entrée
+        document.querySelectorAll('.chat-input').forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const subject = input.id.replace('input-', '');
+                    sendMessage(subject);
+                }
+            });
+        });
+
+        // Fonction pour vérifier les réponses du quiz
+        function checkAnswer(questionName, correctAnswer, button) {
+            const selected = document.querySelector(`input[name="${questionName}"]:checked`);
+            
+            if (!selected) {
+                alert('Choisis une réponse d\'abord !');
+                return;
+            }
+
+            const options = document.querySelectorAll(`input[name="${questionName}"]`);
+            options.forEach(option => {
+                const label = option.parentElement;
+                label.style.pointerEvents = 'none';
+                
+                if (option.value === correctAnswer) {
+                    label.classList.add('correct');
+                } else if (option.checked) {
+                    label.classList.add('incorrect');
+                }
+            });
+
+            button.disabled = true;
+            button.textContent = selected.value === correctAnswer ? '✅ Correct !' : '❌ Incorrect';
+        }
+    </script>
+</body>
+</html>
